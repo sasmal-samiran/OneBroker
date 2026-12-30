@@ -8,7 +8,7 @@ export const CONFIG = {
   API_BASE_URL:
     window.APP_API_BASE_URL ||
     (isLocalHost ? "http://127.0.0.1:8000/api" : "/api"),
-  DEFAULT_APP_NAME: "PG & Rental Marketplace",
+  DEFAULT_APP_NAME: "OneBroker",
   DEFAULT_CITY: "Barasat",
 };
 

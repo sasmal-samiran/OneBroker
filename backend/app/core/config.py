@@ -16,7 +16,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_name: str = "PG & Rental Accommodation Marketplace"
+    app_name: str = "OneBroker"
     app_env: str = "development"
     debug: bool = False
     api_prefix: str = "/api"

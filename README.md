@@ -1,4 +1,4 @@
-# PG & Rental Accommodation Marketplace
+# OneBroker — PG & Rental Accommodation Marketplace
 
 A production-oriented PG and rental accommodation marketplace connecting customers with PG owners, landlords, and independent room owners.
 
