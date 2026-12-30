@@ -2,19 +2,21 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.config import get_settings
 from app.database.connection import get_db
-from app.database.models import Enquiry, Profile, Property
+from app.database.models import Enquiry, OwnerDocument, Profile, Property, PropertyImage
 from app.modules.authentication.deps import require_roles
 from app.modules.properties.schemas import (
     PaginatedPropertiesResponse,
     PropertyAvailabilityUpdateRequest,
     PropertyCreateRequest,
     PropertyDetailResponse,
+    PropertyImageResponse,
     PropertyUpdateRequest,
 )
 from app.modules.properties.service import (
@@ -23,6 +25,14 @@ from app.modules.properties.service import (
     resolve_amenities,
     serialize_property_detail,
     validate_location_id,
+)
+from app.services.storage import (
+    MAX_DOC_BYTES,
+    MAX_IMAGE_BYTES,
+    create_signed_document_url,
+    delete_object,
+    upload_owner_document,
+    upload_property_image,
 )
 from app.utils.slug import build_unique_slug
 
@@ -284,3 +294,167 @@ def update_enquiry_status(
         created_at=enquiry.created_at,
         updated_at=enquiry.updated_at,
     )
+
+
+MAX_IMAGES_PER_PROPERTY = 10
+
+
+class OwnerDocumentResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    owner_id: UUID
+    document_type: str
+    status: str
+    notes: str | None
+    created_at: datetime
+    updated_at: datetime
+
+
+@router.post(
+    "/properties/{property_id}/images",
+    response_model=PropertyImageResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def add_property_image(
+    property_id: UUID,
+    file: UploadFile = File(...),
+    alt_text: str | None = Form(default=None, max_length=200),
+    is_primary: bool = Form(default=False),
+    profile: Profile = Depends(require_roles("owner", "admin")),
+    db: Session = Depends(get_db),
+) -> PropertyImage:
+    prop = _get_owned_property(db, property_id, profile)
+    if len(prop.images) >= MAX_IMAGES_PER_PROPERTY:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Maximum {MAX_IMAGES_PER_PROPERTY} images allowed per property.",
+        )
+
+    content = await file.read(MAX_IMAGE_BYTES + 1)
+    object_key, public_url = upload_property_image(str(prop.id), content, file.content_type)
+
+    should_be_primary = is_primary or len(prop.images) == 0
+    if should_be_primary:
+        for existing in prop.images:
+            existing.is_primary = False
+
+    next_order = max((img.sort_order for img in prop.images), default=-1) + 1
+    image = PropertyImage(
+        property_id=prop.id,
+        object_key=object_key,
+        url=public_url,
+        alt_text=alt_text.strip() if alt_text else prop.name[:200],
+        is_primary=should_be_primary,
+        sort_order=next_order,
+    )
+    db.add(image)
+    db.commit()
+    db.refresh(image)
+    return image
+
+
+@router.patch(
+    "/properties/{property_id}/images/{image_id}/primary",
+    response_model=PropertyImageResponse,
+)
+def set_primary_property_image(
+    property_id: UUID,
+    image_id: UUID,
+    profile: Profile = Depends(require_roles("owner", "admin")),
+    db: Session = Depends(get_db),
+) -> PropertyImage:
+    prop = _get_owned_property(db, property_id, profile)
+    target = next((img for img in prop.images if img.id == image_id), None)
+    if not target:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Image not found.")
+    for img in prop.images:
+        img.is_primary = img.id == image_id
+    db.commit()
+    db.refresh(target)
+    return target
+
+
+@router.delete(
+    "/properties/{property_id}/images/{image_id}",
+    status_code=status.HTTP_200_OK,
+)
+def remove_property_image(
+    property_id: UUID,
+    image_id: UUID,
+    profile: Profile = Depends(require_roles("owner", "admin")),
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    prop = _get_owned_property(db, property_id, profile)
+    target = next((img for img in prop.images if img.id == image_id), None)
+    if not target:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Image not found.")
+
+    settings = get_settings()
+    delete_object(settings.supabase_public_bucket, target.object_key)
+    was_primary = target.is_primary
+    db.delete(target)
+    db.flush()
+
+    if was_primary:
+        remaining = [img for img in prop.images if img.id != image_id]
+        if remaining:
+            remaining[0].is_primary = True
+    db.commit()
+    return {"status": "deleted", "id": str(image_id)}
+
+
+@router.post(
+    "/documents",
+    response_model=OwnerDocumentResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def upload_verification_document(
+    document_type: str = Form(..., min_length=2, max_length=60),
+    file: UploadFile = File(...),
+    profile: Profile = Depends(require_roles("owner", "admin")),
+    db: Session = Depends(get_db),
+) -> OwnerDocument:
+    content = await file.read(MAX_DOC_BYTES + 1)
+    object_key = upload_owner_document(str(profile.id), content, file.content_type)
+    doc = OwnerDocument(
+        owner_id=profile.id,
+        document_type=document_type.strip().lower(),
+        object_key=object_key,
+        status="pending",
+    )
+    db.add(doc)
+    db.commit()
+    db.refresh(doc)
+    return doc
+
+
+@router.get("/documents", response_model=list[OwnerDocumentResponse])
+def list_my_documents(
+    profile: Profile = Depends(require_roles("owner", "admin")),
+    db: Session = Depends(get_db),
+) -> list[OwnerDocument]:
+    return list(
+        db.scalars(
+            select(OwnerDocument)
+            .where(OwnerDocument.owner_id == profile.id)
+            .order_by(OwnerDocument.created_at.desc())
+        ).all()
+    )
+
+
+@router.get("/documents/{document_id}/url")
+def get_my_document_signed_url(
+    document_id: UUID,
+    profile: Profile = Depends(require_roles("owner", "admin")),
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    doc = db.get(OwnerDocument, document_id)
+    if not doc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found.")
+    if profile.role != "admin" and doc.owner_id != profile.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You can only access your own verification documents.",
+        )
+    return {"signed_url": create_signed_document_url(doc.object_key, expires_in=300)}

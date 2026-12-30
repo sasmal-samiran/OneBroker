@@ -1,14 +1,24 @@
 from collections.abc import Generator
 from uuid import UUID, uuid4
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.security import get_token_claims
 from app.database.connection import get_db, get_engine
+from app.database.models import OwnerDocument
 from app.main import app
+from app.services.storage import delete_object
+
+TINY_PNG = (
+    b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01"
+    b"\x08\x06\x00\x00\x00\x1f\x15c4\x00\x00\x00\rIDATx\x9cc`\x00\x00\x00"
+    b"\x02\x00\x01\xe2!\xbc3\x00\x00\x00\x00IEND\xaeB`\x82"
+)
 
 
 @pytest.fixture()
@@ -223,3 +233,85 @@ def test_end_to_end_marketplace_workflow_and_rbac(db_session: Session) -> None:
     )
     assert core_edit.status_code == 200 and core_edit.json()["verification_status"] == "pending"
     assert c_owner.delete(f"/api/owners/properties/{prop_id}").status_code == 200
+
+
+def test_storage_image_and_private_document_flow(db_session: Session) -> None:
+    owner_id, other_id, admin_id = uuid4(), uuid4(), uuid4()
+    _insert_temp_auth_user(db_session, owner_id, "img-owner@example.com")
+    _insert_temp_auth_user(db_session, other_id, "img-other@example.com")
+    _insert_temp_auth_user(db_session, admin_id, "img-admin@example.com")
+
+    c_owner = _client_for(db_session, owner_id, "img-owner@example.com")
+    c_owner.post("/api/auth/sync", json={"full_name": "Img Owner", "account_type": "owner"})
+
+    prop_res = c_owner.post(
+        "/api/owners/properties",
+        json={
+            "name": "Storage Test PG",
+            "category": "boys_pg",
+            "address": "10 KNC Road, Barasat",
+            "locality": "KNC Road",
+            "city": "Barasat",
+            "monthly_rent": "5000.00",
+            "room_type": "private",
+            "gender_preference": "male",
+            "available_beds": 1,
+        },
+    )
+    assert prop_res.status_code == 201
+    prop_id = prop_res.json()["id"]
+
+    # Reject spoofed content pretending to be PNG
+    bad_img = c_owner.post(
+        f"/api/owners/properties/{prop_id}/images",
+        files={"file": ("fake.png", b"not really a png", "image/png")},
+    )
+    assert bad_img.status_code == 400
+
+    # Upload real PNG to public bucket and verify live fetch + delete
+    img_res = c_owner.post(
+        f"/api/owners/properties/{prop_id}/images",
+        files={"file": ("room.png", TINY_PNG, "image/png")},
+        data={"alt_text": "Room view"},
+    )
+    assert img_res.status_code == 201, img_res.text
+    img = img_res.json()
+    assert img["is_primary"] is True
+    assert httpx.get(img["url"], timeout=15).status_code == 200
+    assert c_owner.delete(f"/api/owners/properties/{prop_id}/images/{img['id']}").status_code == 200
+
+    # Upload private owner document, verify access control & signed URL, then clean up object
+    doc_key = None
+    try:
+        doc_res = c_owner.post(
+            "/api/owners/documents",
+            data={"document_type": "ownership_proof"},
+            files={"file": ("proof.png", TINY_PNG, "image/png")},
+        )
+        assert doc_res.status_code == 201, doc_res.text
+        doc_id = doc_res.json()["id"]
+        doc_row = db_session.get(OwnerDocument, UUID(doc_id))
+        doc_key = doc_row.object_key
+
+        signed = c_owner.get(f"/api/owners/documents/{doc_id}/url")
+        assert signed.status_code == 200
+        assert httpx.get(signed.json()["signed_url"], timeout=15).status_code == 200
+
+        # Another owner cannot access someone else's document URL
+        c_other = _client_for(db_session, other_id, "img-other@example.com")
+        c_other.post("/api/auth/sync", json={"full_name": "Other Owner", "account_type": "owner"})
+        assert c_other.get(f"/api/owners/documents/{doc_id}/url").status_code == 403
+
+        # Admin verifies document and marks owner verified
+        c_admin = _client_for(db_session, admin_id, "img-admin@example.com")
+        c_admin.post("/api/auth/sync", json={"full_name": "Admin", "account_type": "customer"})
+        db_session.execute(text("UPDATE profiles SET role = 'admin' WHERE id = :id"), {"id": admin_id})
+        db_session.flush()
+        review = c_admin.patch(
+            f"/api/admin/documents/{doc_id}",
+            json={"status": "verified", "mark_owner_verified": True},
+        )
+        assert review.status_code == 200 and review.json()["status"] == "verified"
+    finally:
+        if doc_key:
+            delete_object(get_settings().supabase_private_bucket, doc_key)

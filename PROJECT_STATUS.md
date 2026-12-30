@@ -17,6 +17,9 @@
   - `enquiries` (rate-limited submit, customer history, strict participant/admin read check)
   - `admin` (live stats, moderation approve/reject/archive/feature, user management, enquiry monitoring)
 
+- [x] Supabase Storage configured & live-verified (`property-images` public bucket, `owner-documents` private bucket with signed URLs; magic-byte + MIME + size validation)
+- [x] Image & verification document upload/delete/review endpoints wired in `owners` & `admin` routers (`python-multipart` added)
+
 ## In Progress
 - [ ] Phase 5: Modular vanilla HTML/CSS/JS frontend (connected directly to live FastAPI endpoints & Supabase Auth)
 
@@ -25,23 +28,18 @@
 - [ ] Public pages: homepage, search & filters, property details (real empty states when no approved listings exist)
 - [ ] Auth pages: login & registration (real Supabase Auth + `/api/auth/sync`)
 - [ ] Role dashboards: customer dashboard, owner dashboard + add/edit property, admin dashboard
-- [ ] Supabase Storage upload endpoints wired & verified (requires `SUPABASE_SERVICE_ROLE_KEY` in `backend/.env`)
 - [ ] End-to-end manual UI & mobile responsiveness testing
 - [ ] SEO (`sitemap.xml`, `robots.txt`, canonical/OG metadata, structured data, Barasat locality landing pages)
 - [ ] Deployment (Cloudflare Pages, Render)
 
 ## Missing Credentials
-- Service: Supabase Storage
-  - Required credential: `SUPABASE_SERVICE_ROLE_KEY` (server-side only in `backend/.env`; optional overrides `SUPABASE_PUBLIC_BUCKET=property-images`, `SUPABASE_PRIVATE_BUCKET=owner-documents`)
-  - Purpose: Server-side uploads to public `property-images` bucket and private `owner-documents` bucket + signed URLs
-  - Status: Not yet set in `backend/.env` — needed before testing real file uploads
 - Service: GitHub (Remote)
   - Required credential: Remote repository URL
   - Purpose: Version control sync and CI/CD deployment
   - Status: Optional until pushing remotely
 
 ## Issues
-- None blocking frontend or core API functionality. Property image & document uploads wait on `SUPABASE_SERVICE_ROLE_KEY` (no fake URLs used).
+- None. Database, Auth, and Storage are all live and verified.
 
 ## Next Steps
 - Build Phase 5 modular vanilla HTML/CSS/JS frontend connected to live FastAPI & Supabase Auth

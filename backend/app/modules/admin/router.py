@@ -8,10 +8,11 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.database.connection import get_db
-from app.database.models import Enquiry, Profile, Property
+from app.database.models import Enquiry, OwnerDocument, Profile, Property
 from app.modules.authentication.deps import require_roles
 from app.modules.authentication.router import ProfileResponse
 from app.modules.enquiries.router import EnquiryResponse, _serialize_enquiry
+from app.modules.owners.router import OwnerDocumentResponse
 from app.modules.properties.schemas import (
     PaginatedPropertiesResponse,
     PropertyDetailResponse,
@@ -22,6 +23,7 @@ from app.modules.properties.service import (
     property_load_options,
     serialize_property_detail,
 )
+from app.services.storage import create_signed_document_url
 
 router = APIRouter(
     prefix="/admin",
@@ -189,3 +191,58 @@ def list_all_enquiries(
         stmt = stmt.where(Enquiry.status == status_filter)
     rows = db.scalars(stmt).all()
     return [_serialize_enquiry(e) for e in rows]
+
+
+class DocumentReviewRequest(BaseModel):
+    status: Literal["verified", "rejected"]
+    notes: str | None = Field(default=None, max_length=1000)
+    mark_owner_verified: bool = False
+
+
+@router.get("/documents", response_model=list[OwnerDocumentResponse])
+def list_owner_documents(
+    status_filter: Literal["pending", "verified", "rejected"] | None = Query(
+        default=None, alias="status"
+    ),
+    db: Session = Depends(get_db),
+) -> list[OwnerDocument]:
+    stmt = select(OwnerDocument).order_by(OwnerDocument.created_at.desc())
+    if status_filter:
+        stmt = stmt.where(OwnerDocument.status == status_filter)
+    return list(db.scalars(stmt).all())
+
+
+@router.get("/documents/{document_id}/url")
+def get_admin_document_signed_url(
+    document_id: UUID,
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    doc = db.get(OwnerDocument, document_id)
+    if not doc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found.")
+    return {"signed_url": create_signed_document_url(doc.object_key, expires_in=300)}
+
+
+@router.patch("/documents/{document_id}", response_model=OwnerDocumentResponse)
+def review_owner_document(
+    document_id: UUID,
+    payload: DocumentReviewRequest,
+    admin: Profile = Depends(require_roles("admin")),
+    db: Session = Depends(get_db),
+) -> OwnerDocument:
+    doc = db.get(OwnerDocument, document_id)
+    if not doc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found.")
+    doc.status = payload.status
+    doc.notes = payload.notes.strip() if payload.notes else None
+    doc.reviewed_by = admin.id
+    doc.reviewed_at = datetime.now(timezone.utc)
+
+    if payload.status == "verified" and payload.mark_owner_verified:
+        owner = db.get(Profile, doc.owner_id)
+        if owner:
+            owner.is_verified_owner = True
+
+    db.commit()
+    db.refresh(doc)
+    return doc
