@@ -13,7 +13,8 @@
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);
   gap: 1.5rem;
-  padding: 2rem 0 3rem;
+  padding-top: 2rem;
+  padding-bottom: 3rem;
   align-items: start;
 }
 
