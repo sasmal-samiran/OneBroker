@@ -22,8 +22,18 @@
     </div>
 
     <div class="container search-layout">
-      <aside class="card card-body filter-panel">
-        <h3 style="margin-bottom:1rem;">Filters</h3>
+      <div class="mobile-search-bar" id="mobile-search-bar">
+        <input class="form-control" type="text" id="mobile-q-input" placeholder="Search landmark, road, PG..." aria-label="Quick search" />
+        <button type="button" class="btn btn-outline btn-sm mobile-filter-toggle" id="mobile-filter-toggle" aria-expanded="false" aria-controls="filter-panel">
+          Filters <span class="badge badge-primary hidden" id="active-filter-badge">0</span>
+        </button>
+      </div>
+
+      <aside class="card card-body filter-panel" id="filter-panel">
+        <div class="filter-panel-header">
+          <h3 style="margin:0;">Filters</h3>
+          <button type="button" class="btn btn-outline btn-sm filter-close-btn" id="filter-close-btn" aria-label="Close filters">Done</button>
+        </div>
         <form id="search-filter-form">
           <div class="form-group">
             <label class="form-label" for="filter-q">Keyword / Landmark</label>
@@ -97,8 +107,10 @@
             <label class="form-label">Amenities</label>
             <div class="amenity-checklist" id="filter-amenities"></div>
           </div>
-          <button type="submit" class="btn btn-primary btn-block" style="margin-bottom:0.5rem;">Apply Filters</button>
-          <button type="button" class="btn btn-outline btn-block btn-sm" id="reset-filters-btn">Clear All</button>
+          <div class="filter-submit-row">
+            <button type="submit" class="btn btn-primary btn-block">Apply Filters</button>
+            <button type="button" class="btn btn-outline btn-sm" id="reset-filters-btn">Clear</button>
+          </div>
         </form>
       </aside>
 

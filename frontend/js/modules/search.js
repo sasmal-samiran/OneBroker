@@ -9,6 +9,27 @@ const resultsEl = document.getElementById("search-results");
 const countEl = document.getElementById("results-count");
 const paginationEl = document.getElementById("pagination");
 const sortSelect = document.getElementById("sort-select");
+const filterPanel = document.getElementById("filter-panel");
+const mobileToggleBtn = document.getElementById("mobile-filter-toggle");
+const mobileQInput = document.getElementById("mobile-q-input");
+const activeFilterBadge = document.getElementById("active-filter-badge");
+
+function setFilterDrawerOpen(open) {
+  if (!filterPanel || !mobileToggleBtn) return;
+  filterPanel.classList.toggle("open", open);
+  mobileToggleBtn.setAttribute("aria-expanded", String(open));
+}
+
+function updateActiveFilterBadge(params) {
+  if (!activeFilterBadge) return;
+  let count = 0;
+  for (const key of ["q", "city", "locality", "category", "gender_preference", "room_type", "food_availability", "min_rent", "max_rent"]) {
+    if (params.get(key)?.trim()) count += 1;
+  }
+  count += params.getAll("amenity").length;
+  activeFilterBadge.textContent = String(count);
+  activeFilterBadge.classList.toggle("hidden", count === 0);
+}
 
 function getCurrentParams() {
   return new URLSearchParams(window.location.search);
@@ -20,11 +41,13 @@ function populateFormFromParams(params) {
     if (el) el.value = params.get(field) || "";
   }
   if (sortSelect) sortSelect.value = params.get("sort") || "newest";
+  if (mobileQInput) mobileQInput.value = params.get("q") || "";
 
   const selectedAmenities = new Set(params.getAll("amenity"));
   document.querySelectorAll('input[name="amenity"]').forEach((checkbox) => {
     checkbox.checked = selectedAmenities.has(checkbox.value);
   });
+  updateActiveFilterBadge(params);
 }
 
 function buildParamsFromForm(page = 1) {
@@ -143,8 +166,11 @@ async function runSearch(params) {
 function resetFilters() {
   form.reset();
   if (sortSelect) sortSelect.value = "newest";
+  if (mobileQInput) mobileQInput.value = "";
   const clean = new URLSearchParams({ page: "1", page_size: "12" });
+  updateActiveFilterBadge(clean);
   window.history.pushState({}, "", `?${clean.toString()}`);
+  setFilterDrawerOpen(false);
   runSearch(clean);
 }
 
@@ -171,8 +197,34 @@ function resetFilters() {
   form?.addEventListener("submit", (event) => {
     event.preventDefault();
     const params = buildParamsFromForm(1);
+    if (mobileQInput) mobileQInput.value = params.get("q") || "";
+    updateActiveFilterBadge(params);
     window.history.pushState({}, "", `?${params.toString()}`);
+    setFilterDrawerOpen(false);
     runSearch(params);
+  });
+
+  mobileToggleBtn?.addEventListener("click", () => {
+    setFilterDrawerOpen(!filterPanel?.classList.contains("open"));
+  });
+
+  document.getElementById("filter-close-btn")?.addEventListener("click", () => {
+    setFilterDrawerOpen(false);
+  });
+
+  mobileQInput?.addEventListener("input", () => {
+    if (form?.elements?.q) form.elements.q.value = mobileQInput.value;
+  });
+
+  mobileQInput?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      if (form?.elements?.q) form.elements.q.value = mobileQInput.value;
+      const params = buildParamsFromForm(1);
+      updateActiveFilterBadge(params);
+      window.history.pushState({}, "", `?${params.toString()}`);
+      runSearch(params);
+    }
   });
 
   document.getElementById("reset-filters-btn")?.addEventListener("click", resetFilters);
