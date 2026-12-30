@@ -1,0 +1,29 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/css/*
+  Cache-Control: public, max-age=86400
+
+/js/*
+  Cache-Control: public, max-age=86400
+
+/pages/login.html
+  X-Robots-Tag: noindex, nofollow
+
+/pages/register.html
+  X-Robots-Tag: noindex, nofollow
+
+/pages/customer-dashboard.html
+  X-Robots-Tag: noindex, nofollow
+
+/pages/owner-dashboard.html
+  X-Robots-Tag: noindex, nofollow
+
+/pages/add-property.html
+  X-Robots-Tag: noindex, nofollow
+
+/pages/admin-dashboard.html
+  X-Robots-Tag: noindex, nofollow

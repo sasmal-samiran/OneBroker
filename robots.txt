@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Allow: /index.html
+Allow: /pages/search.html
+Allow: /pages/property-details.html
+
+Disallow: /pages/login.html
+Disallow: /pages/register.html
+Disallow: /pages/customer-dashboard.html
+Disallow: /pages/owner-dashboard.html
+Disallow: /pages/add-property.html
+Disallow: /pages/admin-dashboard.html
+
+Sitemap: https://onebroker-wra2.onrender.com/api/sitemap.xml

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Owner Dashboard</title>
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body>
+  <div id="site-navbar"></div>
+
+  <main class="container dashboard-shell">
+    <div class="dashboard-header">
+      <div>
+        <h1 id="owner-greeting">Owner Dashboard</h1>
+        <p>Manage listings, rent, bed availability, customer enquiries, and verification documents.</p>
+      </div>
+      <a href="./add-property.html" class="btn btn-accent">+ Add Property</a>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" type="button" data-tab="tab-properties">My Listings</button>
+      <button class="tab-btn" type="button" data-tab="tab-enquiries">Enquiries</button>
+      <button class="tab-btn" type="button" data-tab="tab-docs">Verification Docs</button>
+    </div>
+
+    <section class="tab-panel" id="tab-properties">
+      <div id="owner-properties"></div>
+    </section>
+
+    <section class="tab-panel hidden" id="tab-enquiries">
+      <div id="owner-enquiries"></div>
+    </section>
+
+    <section class="tab-panel hidden" id="tab-docs">
+      <div class="card card-body" style="max-width:560px;margin-bottom:1.5rem;">
+        <h3>Upload Verification Document</h3>
+        <p class="form-hint">Documents are stored in a private bucket and accessible only to you and administrators.</p>
+        <div id="doc-alert"></div>
+        <form id="doc-upload-form">
+          <div class="form-group">
+            <label class="form-label" for="doc-type">Document Type</label>
+            <select class="form-control" id="doc-type" name="document_type" required>
+              <option value="ownership_proof">Property Ownership Proof</option>
+              <option value="electricity_bill">Utility / Electricity Bill</option>
+              <option value="trade_license">Trade / PG License</option>
+              <option value="id_proof">Owner ID Proof</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="doc-file">File (PDF, JPEG, PNG, WebP — max 10 MB)</label>
+            <input class="form-control" id="doc-file" name="file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" required />
+          </div>
+          <button type="submit" class="btn btn-primary" id="doc-upload-btn">Upload Privately</button>
+        </form>
+      </div>
+      <div id="owner-documents"></div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script type="module" src="../js/modules/owner-dashboard.js"></script>
+</body>
+</html>

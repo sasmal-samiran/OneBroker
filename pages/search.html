@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Search PG &amp; Rental Rooms in Barasat</title>
+  <meta name="description" content="Filter verified PGs, shared rooms, single rooms, and rental flats in Barasat by locality, rent budget, gender, food availability, and amenities." />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body>
+  <div id="site-navbar"></div>
+
+  <main>
+    <div class="page-header">
+      <div class="container">
+        <h1 style="font-size:1.75rem;margin-bottom:0.2rem;">Search Accommodations</h1>
+        <p>Browse real, admin-approved PG and rental listings.</p>
+      </div>
+    </div>
+
+    <div class="container search-layout">
+      <div class="mobile-search-bar" id="mobile-search-bar">
+        <input class="form-control" type="text" id="mobile-q-input" placeholder="Search landmark, road, PG..." aria-label="Quick search" />
+        <button type="button" class="btn btn-primary btn-sm mobile-search-btn" id="mobile-search-btn">Search</button>
+        <button type="button" class="btn btn-outline btn-sm mobile-filter-toggle" id="mobile-filter-toggle" aria-expanded="false" aria-controls="filter-panel">
+          Filters <span class="badge badge-primary hidden" id="active-filter-badge">0</span>
+        </button>
+      </div>
+
+      <aside class="card card-body filter-panel" id="filter-panel">
+        <div class="filter-panel-header">
+          <h3 style="margin:0;">Filters</h3>
+          <button type="button" class="btn btn-outline btn-sm filter-close-btn" id="filter-close-btn" aria-label="Close filters">Done</button>
+        </div>
+        <form id="search-filter-form">
+          <div class="form-group">
+            <label class="form-label" for="filter-q">Keyword / Landmark</label>
+            <input class="form-control" id="filter-q" name="q" placeholder="Station, college, name..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="filter-city">City</label>
+            <input class="form-control" id="filter-city" name="city" placeholder="Barasat" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="filter-locality">Locality</label>
+            <select class="form-control" id="filter-locality" name="locality">
+              <option value="">All Localities</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="filter-category">Category</label>
+            <select class="form-control" id="filter-category" name="category">
+              <option value="">Any Category</option>
+              <option value="boys_pg">Boys PG</option>
+              <option value="girls_pg">Girls PG</option>
+              <option value="coliving_pg">Co-living PG</option>
+              <option value="shared_room">Shared Room</option>
+              <option value="single_room">Single Room</option>
+              <option value="flat">Flat / Apartment</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="filter-min-rent">Min Rent (₹)</label>
+              <input class="form-control" id="filter-min-rent" name="min_rent" type="number" min="0" placeholder="0" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="filter-max-rent">Max Rent (₹)</label>
+              <input class="form-control" id="filter-max-rent" name="max_rent" type="number" min="0" placeholder="20000" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="filter-gender">Gender Preference</label>
+            <select class="form-control" id="filter-gender" name="gender_preference">
+              <option value="">Any</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="any">Co-living / Any</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="filter-room">Room Type</label>
+            <select class="form-control" id="filter-room" name="room_type">
+              <option value="">Any Room Type</option>
+              <option value="private">Private Room</option>
+              <option value="double_sharing">Double Sharing</option>
+              <option value="triple_sharing">Triple Sharing</option>
+              <option value="dormitory">Dormitory</option>
+              <option value="studio">Studio</option>
+              <option value="1bhk">1 BHK</option>
+              <option value="2bhk">2 BHK</option>
+              <option value="3bhk">3 BHK</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="filter-food">Food Availability</label>
+            <select class="form-control" id="filter-food" name="food_availability">
+              <option value="">Any</option>
+              <option value="included">Included</option>
+              <option value="optional">Optional</option>
+              <option value="not_available">Not Available</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Amenities</label>
+            <div class="amenity-checklist" id="filter-amenities"></div>
+          </div>
+          <div class="filter-submit-row">
+            <button type="submit" class="btn btn-primary btn-block">Apply Filters</button>
+            <button type="button" class="btn btn-outline btn-sm" id="reset-filters-btn">Clear</button>
+          </div>
+        </form>
+      </aside>
+
+      <section>
+        <div class="search-toolbar">
+          <strong id="results-count">Loading listings...</strong>
+          <select class="form-control" id="sort-select" style="width:auto;" aria-label="Sort listings">
+            <option value="newest">Newest First</option>
+            <option value="rent_asc">Rent: Low to High</option>
+            <option value="rent_desc">Rent: High to Low</option>
+          </select>
+        </div>
+
+        <div class="property-grid" id="search-results"></div>
+        <div class="pagination" id="pagination"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script type="module" src="../js/modules/search.js"></script>
+</body>
+</html>

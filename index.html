@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OneBroker — PG &amp; Rental Rooms in Barasat, West Bengal</title>
+  <meta name="description" content="Find verified Boys PG, Girls PG, co-living PGs, shared rooms, single rooms, and rental flats in Barasat, West Bengal. Connect directly with property owners." />
+  <meta property="og:title" content="OneBroker — PG & Rental Rooms in Barasat" />
+  <meta property="og:description" content="Search genuine PG accommodations and rental rooms near Barasat Railway Station, Champadali More, Dakbunglow More, and Nabapally." />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="./css/variables.css" />
+  <link rel="stylesheet" href="./css/global.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+</head>
+<body>
+  <div id="site-navbar"></div>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <span class="hero-eyebrow">Barasat, West Bengal</span>
+        <h1>Find Trusted PGs &amp; Rental Rooms in Barasat</h1>
+        <p class="hero-subtitle">
+          Every listing is reviewed by our admin team before going live. Search by locality, budget, room type, and food preferences — no broker clutter.
+        </p>
+
+        <form class="hero-search-card" id="hero-search-form">
+          <input type="hidden" name="city" value="Barasat" />
+          <input class="form-control" type="text" name="q" placeholder="Search landmark, road, or PG name..." aria-label="Search keyword" />
+          <select class="form-control" name="locality" id="hero-locality" aria-label="Locality">
+            <option value="">All Localities</option>
+          </select>
+          <select class="form-control" name="category" aria-label="Category">
+            <option value="">All Categories</option>
+            <option value="boys_pg">Boys PG</option>
+            <option value="girls_pg">Girls PG</option>
+            <option value="coliving_pg">Co-living PG</option>
+            <option value="shared_room">Shared Room</option>
+            <option value="single_room">Single Room</option>
+            <option value="flat">Flat / Apartment</option>
+          </select>
+          <button class="btn btn-accent" type="submit">Search Stays</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Featured Verified Properties</h2>
+            <p>Approved accommodations currently accepting enquiries.</p>
+          </div>
+          <a href="./pages/search.html" class="btn btn-outline btn-sm">View All Listings</a>
+        </div>
+        <div class="property-grid" id="featured-listings">
+          <div class="empty-state" style="grid-column: 1 / -1;"><p>Loading listings...</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-muted">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Browse by Category</h2>
+            <p>Choose the accommodation type that fits your stay.</p>
+          </div>
+        </div>
+        <div class="category-grid">
+          <a class="category-card" href="./pages/search.html?city=Barasat&category=boys_pg">
+            <h3>Boys PG</h3>
+            <p>Affordable shared and single rooms with optional meals.</p>
+          </a>
+          <a class="category-card" href="./pages/search.html?city=Barasat&category=girls_pg">
+            <h3>Girls PG</h3>
+            <p>Safe, verified residences near colleges and transit hubs.</p>
+          </a>
+          <a class="category-card" href="./pages/search.html?city=Barasat&category=coliving_pg">
+            <h3>Co-living PG</h3>
+            <p>Modern furnished stays built for students and professionals.</p>
+          </a>
+          <a class="category-card" href="./pages/search.html?city=Barasat&category=shared_room">
+            <h3>Shared Rooms</h3>
+            <p>Split rent comfortably with double or triple sharing options.</p>
+          </a>
+          <a class="category-card" href="./pages/search.html?city=Barasat&category=single_room">
+            <h3>Single Rooms</h3>
+            <p>Independent private rooms for privacy and quiet study.</p>
+          </a>
+          <a class="category-card" href="./pages/search.html?city=Barasat&category=flat">
+            <h3>Flats &amp; Apartments</h3>
+            <p>1 BHK, 2 BHK, and 3 BHK rental flats for families or roommates.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Popular Localities in Barasat</h2>
+            <p>Jump straight to stays near transit, markets, and campuses.</p>
+          </div>
+        </div>
+        <div class="locality-grid" id="popular-localities">
+          <div class="empty-state" style="grid-column:1/-1;"><p>Loading localities...</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-muted">
+      <div class="container">
+        <div class="benefits-grid">
+          <div class="card card-body">
+            <h3>For Students &amp; Tenants</h3>
+            <ul class="benefit-list">
+              <li>Admin-reviewed listings before they appear publicly</li>
+              <li>Clear monthly rent, security deposit, and food details upfront</li>
+              <li>Filter by exact locality, gender preference, and amenities</li>
+              <li>Save favourites and send direct enquiries to owners</li>
+            </ul>
+          </div>
+          <div class="card card-body">
+            <h3>For PG &amp; Property Owners</h3>
+            <ul class="benefit-list">
+              <li>List your PG, single room, or flat in minutes</li>
+              <li>Upload real property photos and manage bed availability live</li>
+              <li>Receive structured enquiries with customer contact details</li>
+              <li>Build trust with optional owner verification badge</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="cta-banner">
+          <div>
+            <h2>Own a PG or Rental Property in Barasat?</h2>
+            <p>Register as a property owner, submit your listing for quick review, and start receiving genuine tenant enquiries directly.</p>
+          </div>
+          <a href="./pages/register.html?role=owner" class="btn btn-accent btn-lg">Register as Owner</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script type="module" src="./js/modules/home.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Log In</title>
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body>
+  <div id="site-navbar"></div>
+
+  <main class="auth-wrapper">
+    <div class="card card-body auth-card">
+      <h1>Welcome back</h1>
+      <p style="margin-bottom:1.25rem;">Log in to manage your enquiries, saved stays, or listings.</p>
+      <div id="auth-alert"></div>
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input class="form-control" type="email" id="email" name="email" autocomplete="email" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input class="form-control" type="password" id="password" name="password" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="login-submit-btn">Log In</button>
+      </form>
+      <p class="form-hint" style="text-align:center;margin-top:1.1rem;">
+        New here? <a href="./register.html">Create an account</a>
+      </p>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script type="module" src="../js/modules/auth-pages.js"></script>
+</body>
+</html>

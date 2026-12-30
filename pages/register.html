@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Create Account</title>
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body>
+  <div id="site-navbar"></div>
+
+  <main class="auth-wrapper">
+    <div class="card card-body auth-card">
+      <h1>Create your account</h1>
+      <p style="margin-bottom:1.25rem;">Choose whether you are looking for a stay or listing properties.</p>
+      <div id="auth-alert"></div>
+      <form id="register-form">
+        <div class="form-group">
+          <span class="form-label">I am a</span>
+          <div class="role-selector">
+            <label class="role-option selected">
+              <input type="radio" name="account_type" value="customer" checked />
+              Tenant / Customer
+            </label>
+            <label class="role-option">
+              <input type="radio" name="account_type" value="owner" />
+              PG / Property Owner
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="full_name">Full Name</label>
+          <input class="form-control" type="text" id="full_name" name="full_name" minlength="2" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input class="form-control" type="email" id="email" name="email" autocomplete="email" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="phone">Phone Number (optional)</label>
+          <input class="form-control" type="tel" id="phone" name="phone" placeholder="10-digit mobile number" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input class="form-control" type="password" id="password" name="password" minlength="6" autocomplete="new-password" required />
+          <span class="form-hint">Minimum 6 characters.</span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="register-submit-btn">Create Account</button>
+      </form>
+      <p class="form-hint" style="text-align:center;margin-top:1.1rem;">
+        Already registered? <a href="./login.html">Log In</a>
+      </p>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script type="module" src="../js/modules/auth-pages.js"></script>
+</body>
+</html>
