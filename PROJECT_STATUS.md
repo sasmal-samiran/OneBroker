@@ -6,36 +6,29 @@
 - [x] Phase 3: SQLAlchemy 2.0 ORM models, Alembic `0001_initial_schema` with RLS on all 9 `public` tables, idempotent reference seed (`18` amenities, `12` Barasat localities), admin promotion CLI
 - [x] Phase 4: Modular FastAPI REST API + live Supabase Storage (`property-images` public, `owner-documents` private with signed URLs)
 - [x] Initial admin account live & verified (`samiransasmal07@gmail.com`, `role='admin'`, `is_active=True`)
-- [x] Phase 5: Modular vanilla HTML5/CSS3/ES-module frontend (rebranded as **OneBroker**, zero frameworks, zero hardcoded listings, XSS-escaped rendering, shared navbar/footer loader, Supabase Auth REST with token refresh)
-- [x] Phase 6: SEO & Deployment Readiness:
-  - Dynamic `GET /api/sitemap.xml` (public pages + active localities + approved/available properties only; tested in `test_seo.py`)
-  - `frontend/robots.txt`, `frontend/js/utils/seo.js` (dynamic canonical tags, meta descriptions, Open Graph tags, JSON-LD `WebSite`/`SearchAction` & `Residence`/`Offer` structured data)
-  - `backend/Dockerfile` (non-root `python:3.12-slim`), `render.yaml` (free tier Blueprint, no secrets committed), `frontend/_headers` (Cloudflare Pages security headers & `X-Robots-Tag: noindex, nofollow` on auth/dashboards)
-  - Step-by-step Render + Cloudflare Pages + SEO deployment guide in `README.md`
-
-## In Progress
-- [ ] Phase 7: Production deployment & post-deploy verification
+- [x] Phase 5: Modular vanilla HTML5/CSS3/ES-module frontend (**OneBroker**, zero frameworks, zero hardcoded listings, subpath-safe for GitHub Pages)
+- [x] Phase 6: Dynamic `GET /api/sitemap.xml`, `robots.txt`, JSON-LD structured data, `backend/Dockerfile`, `render.yaml`, `frontend/_headers`
+- [x] Phase 7 (Production Deployment):
+  - GitHub repo live: `https://github.com/sasmal-samiran/OneBroker.git` (`main` + `develop`)
+  - Render backend live & verified: `https://onebroker-wra2.onrender.com` (`/api/health` -> `200`, DB connected, Auth & Storage enabled, CORS verified for `https://sasmal-samiran.github.io`, `sitemap.xml` -> `200`)
+  - Frontend wired to live Render API (`frontend/js/config.js`) and `robots.txt` updated with live sitemap URL
+  - GitHub Pages workflow ready: `https://sasmal-samiran.github.io/OneBroker/`
 
 ## Pending
-- [ ] Push repository to GitHub (`main` + `develop`)
-- [ ] Deploy backend (`backend/Dockerfile`) to Render free tier and set production env vars
-- [ ] Deploy `frontend/` to Cloudflare Pages and configure API base URL + `robots.txt` sitemap URL
-- [ ] Submit `sitemap.xml` in Google Search Console (once custom domain is live)
-- [ ] Optional: Google Analytics integration (requires GA Measurement ID when ready)
+- [ ] Verify GitHub Pages frontend loads live data cleanly once Actions workflow finishes
+- [ ] Configure Custom SMTP in Supabase Auth (to remove the ~2 emails/hr built-in rate limit before public launch)
+- [ ] End-to-end live QA: signup → owner listing → photo upload → admin approval → search → enquiry → mobile layout
+- [ ] Optional: migrate frontend to Cloudflare Pages + custom domain + Google Search Console / Google Analytics
 
 ## Missing Credentials
-- Service: GitHub (Remote)
-  - Required credential: Remote repository URL
-  - Purpose: Push code for Render & Cloudflare Pages deployment
-  - Status: Optional until deploying
-- Service: Google Analytics / Search Console (optional)
-  - Required credential: Measurement ID / domain verification tag
-  - Purpose: Traffic & search indexing analytics
-  - Status: Optional after domain is live
+- Service: Custom SMTP (for Supabase Auth)
+  - Required credential: SMTP host/port/user/password from provider (e.g., Resend / Brevo)
+  - Purpose: Production signup & password reset emails without free-tier built-in rate limits
+  - Status: Optional for dev, recommended before public launch
 
 ## Issues
-- None. Local codebase, live Supabase PostgreSQL, Auth, Storage, SEO, and deployment configs are verified.
+- Note: Render free tier spins down after inactivity (~30–60s cold start on first request).
 
 ## Next Steps
-- Push to GitHub and deploy OneBroker backend (Render) & frontend (Cloudflare Pages)
-- Run full post-deploy checklist (HTTPS, CORS, login, owner listing, image upload, admin approval, enquiry)
+- Open `https://sasmal-samiran.github.io/OneBroker/` once GitHub Actions finishes and verify live localities & empty state load from Render
+- Configure Custom SMTP in Supabase before inviting external owners/customers

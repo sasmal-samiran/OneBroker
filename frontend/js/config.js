@@ -26,11 +26,10 @@ export function withBase(path) {
 }
 
 export const CONFIG = {
-  // Set this to your live Render URL once deployed, e.g. "https://onebroker-api.onrender.com/api"
-  PRODUCTION_API_BASE_URL: "",
+  PRODUCTION_API_BASE_URL: "https://onebroker-wra2.onrender.com/api",
   API_BASE_URL:
     window.APP_API_BASE_URL ||
-    (isLocalHost ? "http://127.0.0.1:8000/api" : ""),
+    (isLocalHost ? "http://127.0.0.1:8000/api" : "https://onebroker-wra2.onrender.com/api"),
   DEFAULT_APP_NAME: "OneBroker",
   DEFAULT_CITY: "Barasat",
 };

@@ -11,5 +11,4 @@ Disallow: /pages/owner-dashboard.html
 Disallow: /pages/add-property.html
 Disallow: /pages/admin-dashboard.html
 
-# In production, point this to your deployed backend sitemap URL:
-# Sitemap: https://<your-api-domain>/api/sitemap.xml
+Sitemap: https://onebroker-wra2.onrender.com/api/sitemap.xml
