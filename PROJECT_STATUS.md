@@ -5,21 +5,21 @@
 - [x] Phase 1: Project folder structure, `.gitignore`, `README.md`, `PROJECT_STATUS.md`, `backend/.env.example`, `backend/requirements.txt`
 - [x] Git initialized locally with `main` and `develop` branches
 - [x] Phase 2: Backend infrastructure (`config.py`, `security.py`, `connection.py`, `main.py`), `backend/.venv` + dependencies, frontend `js/config.js`
-- [x] Live Supabase PostgreSQL connectivity verified (`PostgreSQL 17.12`; `public` schema confirmed empty; `auth.users` exists with 0 users)
-- [x] Live Supabase Auth connectivity verified (`/auth/v1/health` -> 200; JWKS endpoint -> 200 with 1 key)
-- [x] Phase 2 smoke tests (`pytest backend/tests/test_health.py`)
+- [x] Live Supabase PostgreSQL & Auth connectivity verified (`PostgreSQL 17.12`, JWKS active)
+- [x] Phase 3: SQLAlchemy 2.0 ORM models (`profiles`, `locations`, `amenities`, `properties`, `property_images`, `property_amenities`, `favourites`, `enquiries`, `owner_documents`)
+- [x] Alembic configured and `0001_initial_schema` applied to Supabase PostgreSQL (UUID PKs, FKs incl. `profiles.id -> auth.users.id`, check constraints, composite indexes, RLS enabled on all 9 `public` tables)
+- [x] Idempotent reference data seeded (`18` amenities, `12` Barasat localities; `0` fake properties, `0` fake profiles)
+- [x] Safe admin promotion CLI added (`python -m app.utils.promote_admin --email ...`) for initial admin `samiransasmal07@gmail.com` after signup
+- [x] Automated schema & health tests passing (`backend/tests/test_health.py`, `backend/tests/test_schema.py`)
 
 ## In Progress
-- [ ] Phase 3: Database schema & Alembic initial migration
+- [ ] Phase 4: Core backend API modules
 
 ## Pending
-- [ ] SQLAlchemy 2.0 ORM models (`profiles`, `locations`, `amenities`, `properties`, `property_images`, `property_amenities`, `favourites`, `enquiries`, `owner_documents`)
-- [ ] Initial Alembic migration + seed script for initial Barasat localities & standard amenities
-- [ ] Backend modules (authentication/profile sync, users, properties, search, enquiries, favourites, owners, admin)
-- [ ] Admin role promotion helper for initial administrator (`samiransasmal07@gmail.com`) after Supabase signup
-- [ ] Cloudflare R2 image & private document storage
-- [ ] Frontend shared layout, styling, and pages (vanilla HTML/CSS/JS)
-- [ ] Frontend-backend integration
+- [ ] Backend modules: authentication/profile sync, users, properties (+ public locations/amenities), search (paginated DB filters), favourites, enquiries, owners, admin
+- [ ] Cloudflare R2 image & private document storage service (requires R2 credentials)
+- [ ] Frontend shared layout, CSS design system, and reusable component loader (vanilla HTML/CSS/JS)
+- [ ] Frontend pages wired to real FastAPI endpoints (homepage, search, property details, login/register, customer dashboard, owner dashboard, add/edit property, admin dashboard)
 - [ ] Full automated & manual testing
 - [ ] SEO, sitemap, robots.txt, structured data
 - [ ] Deployment (Cloudflare Pages, Render)
@@ -35,9 +35,8 @@
   - Status: Optional until pushing remotely
 
 ## Issues
-- None blocking database or authentication right now.
+- None blocking backend API or frontend development right now (image upload endpoint waits on Cloudflare R2 credentials).
 
 ## Next Steps
-- Initialize Alembic and create core SQLAlchemy 2.0 models + initial migration
-- Build modular FastAPI endpoints (`authentication`, `users`, `properties`, `search`, `favourites`, `enquiries`, `owners`, `admin`)
-- Build modular vanilla HTML/CSS/JS frontend wired to real FastAPI endpoints
+- Implement Phase 4 backend API modules (authentication/profile sync, users, properties, search, favourites, enquiries, owners, admin) with real DB-backed tests
+- Promote `samiransasmal07@gmail.com` to `admin` once signed up via Supabase Auth
