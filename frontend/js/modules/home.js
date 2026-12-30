@@ -1,6 +1,7 @@
 import { api } from "../api.js";
 import { initLayout } from "../common.js";
 import { escapeHtml } from "../utils/formatting.js";
+import { setCanonical, setStructuredData } from "../utils/seo.js";
 import { renderPropertyCard } from "./property-card.js";
 
 function wireHeroSearch() {
@@ -84,6 +85,19 @@ async function loadFeaturedProperties() {
 (async function init() {
   const { appName } = await initLayout();
   document.title = `${appName} — PG & Rental Rooms in Barasat, West Bengal`;
+  const origin = window.location.origin;
+  setCanonical(`${origin}/`);
+  setStructuredData("ld-website", {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: appName,
+    url: `${origin}/`,
+    potentialAction: {
+      "@type": "SearchAction",
+      target: `${origin}/pages/search.html?q={search_term_string}`,
+      "query-input": "required name=search_term_string",
+    },
+  });
   wireHeroSearch();
   await Promise.all([loadLocalities(), loadFeaturedProperties()]);
 })();

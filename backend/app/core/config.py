@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     debug: bool = False
     api_prefix: str = "/api"
     allowed_origins: str = "http://localhost:5500,http://127.0.0.1:5500"
+    site_base_url: str = "http://localhost:5500"
 
     database_url: str = ""
     supabase_url: str = ""
@@ -48,7 +49,7 @@ class Settings(BaseSettings):
             return "postgresql+psycopg://" + url[len("postgresql://") :]
         return url
 
-    @field_validator("supabase_url", mode="before")
+    @field_validator("supabase_url", "site_base_url", mode="before")
     @classmethod
     def strip_trailing_slash(cls, value: str) -> str:
         return value.strip().rstrip("/") if value else ""

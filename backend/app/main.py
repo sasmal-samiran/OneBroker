@@ -11,6 +11,7 @@ from app.modules.favourites.router import router as favourites_router
 from app.modules.owners.router import router as owners_router
 from app.modules.properties.router import router as properties_router
 from app.modules.search.router import router as search_router
+from app.modules.seo.router import router as seo_router
 from app.modules.users.router import router as users_router
 
 settings = get_settings()
@@ -64,5 +65,6 @@ for module_router in (
     favourites_router,
     enquiries_router,
     admin_router,
+    seo_router,
 ):
     app.include_router(module_router, prefix=settings.api_prefix)

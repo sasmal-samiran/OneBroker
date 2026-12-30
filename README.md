@@ -90,11 +90,41 @@ Plain static HTML/CSS/JS ES modules served from `frontend/`:
 python -m http.server 5500 --directory frontend
 ```
 
-## Deployment (Planned)
+## Deployment (Render + Cloudflare Pages — Free Tier)
 
-- **Frontend:** Cloudflare Pages (deploy `frontend/` directory)
-- **Backend:** Render (FastAPI via `Dockerfile` / Uvicorn)
-- **Database & Auth:** Supabase (free tier)
-- **Object Storage:** Supabase Storage (free tier — public `property-images` + private `owner-documents`)
+### 1. Backend on Render
+1. Push this repository to GitHub (keep `main` for stable releases, `develop` for active work).
+2. On Render, create a new **Web Service** connected to the repo (or use `render.yaml` Blueprint) with:
+   - Root directory: `backend`
+   - Runtime: **Docker** (`backend/Dockerfile`)
+   - Plan: **Free**
+   - Health check path: `/api/health`
+3. Add these environment variables in Render (never commit them):
+   - `APP_NAME=OneBroker`
+   - `APP_ENV=production`
+   - `DEBUG=false`
+   - `API_PREFIX=/api`
+   - `ALLOWED_ORIGINS=https://<your-pages-domain>`
+   - `SITE_BASE_URL=https://<your-pages-domain>`
+   - `DATABASE_URL=<Supabase Session Pooler URI with postgresql+psycopg://>`
+   - `SUPABASE_URL=<Supabase Project URL>`
+   - `SUPABASE_ANON_KEY=<Supabase publishable/anon key>`
+   - `SUPABASE_JWT_SECRET=<Supabase JWT secret>`
+   - `SUPABASE_SERVICE_ROLE_KEY=<Supabase service_role key>`
+   - `SUPABASE_PUBLIC_BUCKET=property-images`
+   - `SUPABASE_PRIVATE_BUCKET=owner-documents`
+4. Verify `https://<your-render-url>/api/health` returns `{"status":"ok","database":"connected",...}`.
 
-Full deployment verification steps will be added in the deployment phase.
+### 2. Frontend on Cloudflare Pages
+1. Create a Cloudflare Pages project linked to the same GitHub repository:
+   - Build command: *(none — plain static HTML/CSS/JS)*
+   - Build output directory: `frontend`
+2. Set `window.APP_API_BASE_URL = "https://<your-render-url>/api"` (or configure a Cloudflare route `/api/*` proxying to Render).
+3. Update `frontend/robots.txt` with `Sitemap: https://<your-render-url>/api/sitemap.xml`.
+4. `frontend/_headers` automatically applies security headers and `X-Robots-Tag: noindex, nofollow` on auth and dashboard pages.
+
+### 3. Post-Deploy Checklist
+- Run `alembic upgrade head` against production DB (already applied if pointing to the same Supabase project).
+- Sign up with the admin email and run `python -m app.utils.promote_admin --email <admin-email>`.
+- Verify HTTPS, CORS, login/logout, property submission, image upload to `property-images`, private document signed URL in `owner-documents`, admin approval, search, and enquiry submission.
+- Submit `sitemap.xml` in Google Search Console once your custom domain is live.

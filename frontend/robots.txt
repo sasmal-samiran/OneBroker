@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Allow: /index.html
+Allow: /pages/search.html
+Allow: /pages/property-details.html
+
+Disallow: /pages/login.html
+Disallow: /pages/register.html
+Disallow: /pages/customer-dashboard.html
+Disallow: /pages/owner-dashboard.html
+Disallow: /pages/add-property.html
+Disallow: /pages/admin-dashboard.html
+
+# In production, point this to your deployed backend sitemap URL:
+# Sitemap: https://<your-api-domain>/api/sitemap.xml

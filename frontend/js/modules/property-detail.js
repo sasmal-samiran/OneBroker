@@ -9,6 +9,7 @@ import {
   roomTypeLabel,
 } from "../utils/formatting.js";
 import { showInlineAlert, showToast } from "../utils/notifications.js";
+import { setCanonical, setMeta, setStructuredData } from "../utils/seo.js";
 
 function renderGallery(images, name) {
   if (!images?.length) {
@@ -57,7 +58,45 @@ function wireGallerySwitcher() {
 
   try {
     const prop = await api.get(`/properties/${encodeURIComponent(slug)}`, Boolean(profile));
-    document.title = `${prop.name} in ${prop.locality}, ${prop.city} — ${appName}`;
+    const pageTitle = `${prop.name} in ${prop.locality}, ${prop.city} — ${appName}`;
+    const pageDesc = prop.description
+      ? prop.description.slice(0, 155)
+      : `${categoryLabel(prop.category)} in ${prop.locality}, ${prop.city} starting at ${formatINR(prop.monthly_rent)}/month on ${appName}.`;
+    document.title = pageTitle;
+    setMeta("name", "description", pageDesc);
+    setMeta("property", "og:title", pageTitle);
+    setMeta("property", "og:description", pageDesc);
+    setMeta("property", "og:type", "website");
+    setCanonical(window.location.href.split("#")[0]);
+    if (prop.images?.length) {
+      setMeta("property", "og:image", prop.images[0].url);
+    }
+    if (prop.verification_status === "approved") {
+      setStructuredData("ld-property", {
+        "@context": "https://schema.org",
+        "@type": "Residence",
+        name: prop.name,
+        description: pageDesc,
+        url: window.location.href.split("#")[0],
+        image: prop.images?.map((i) => i.url) || [],
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: prop.address,
+          addressLocality: prop.locality,
+          addressRegion: prop.state,
+          postalCode: prop.pincode || undefined,
+          addressCountry: "IN",
+        },
+        offers: {
+          "@type": "Offer",
+          price: String(prop.monthly_rent),
+          priceCurrency: "INR",
+          availability: prop.is_available
+            ? "https://schema.org/InStock"
+            : "https://schema.org/OutOfStock",
+        },
+      });
+    }
 
     const amenitiesHtml = prop.amenities?.length
       ? `<div class="amenity-pills">${prop.amenities.map((a) => `<span class="badge badge-primary">${escapeHtml(a.name)}</span>`).join("")}</div>`

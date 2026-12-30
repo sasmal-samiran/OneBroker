@@ -1,6 +1,7 @@
 import { api } from "../api.js";
 import { initLayout } from "../common.js";
-import { escapeHtml } from "../utils/formatting.js";
+import { categoryLabel, escapeHtml } from "../utils/formatting.js";
+import { setCanonical, setMeta } from "../utils/seo.js";
 import { renderPropertyCard } from "./property-card.js";
 
 const form = document.getElementById("search-filter-form");
@@ -149,10 +150,20 @@ function resetFilters() {
 
 (async function init() {
   const { appName } = await initLayout();
-  document.title = `Search PG & Rental Rooms — ${appName}`;
+  const initialParams = getCurrentParams();
+  const loc = initialParams.get("locality");
+  const cat = initialParams.get("category");
+  const city = initialParams.get("city") || "Barasat";
+  const labelParts = [
+    cat ? categoryLabel(cat) : "PG & Rental Rooms",
+    loc ? `in ${loc}, ${city}` : `in ${city}`,
+  ];
+  const heading = labelParts.join(" ");
+  document.title = `${heading} — ${appName}`;
+  setMeta("name", "description", `Browse verified ${heading.toLowerCase()}. Filter by rent budget, room type, gender preference, food availability, and amenities on ${appName}.`);
+  setCanonical(window.location.href.split("#")[0]);
 
   await loadFilterOptions();
-  const initialParams = getCurrentParams();
   if (!initialParams.has("page_size")) initialParams.set("page_size", "12");
   if (!initialParams.has("page")) initialParams.set("page", "1");
   populateFormFromParams(initialParams);

@@ -43,14 +43,21 @@ def test_profiles_links_to_auth_users() -> None:
     assert exists is True
 
 
-def test_reference_seed_present_and_no_fake_listings() -> None:
+def test_reference_seed_present_and_no_test_rows_leaked() -> None:
     with get_engine().connect() as conn:
         amenities_count = conn.execute(text("SELECT count(*) FROM amenities")).scalar_one()
         locations_count = conn.execute(text("SELECT count(*) FROM locations")).scalar_one()
-        properties_count = conn.execute(text("SELECT count(*) FROM properties")).scalar_one()
-        profiles_count = conn.execute(text("SELECT count(*) FROM profiles")).scalar_one()
+        leaked_profiles = conn.execute(
+            text("SELECT count(*) FROM profiles WHERE email LIKE '%@example.com'")
+        ).scalar_one()
+        leaked_properties = conn.execute(
+            text(
+                "SELECT count(*) FROM properties "
+                "WHERE slug LIKE '%-sitemap-pg-test' OR name IN ('Test Boys PG', 'Storage Test PG')"
+            )
+        ).scalar_one()
 
     assert amenities_count >= 18
     assert locations_count >= 12
-    assert properties_count == 0
-    assert profiles_count == 0
+    assert leaked_profiles == 0
+    assert leaked_properties == 0
