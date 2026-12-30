@@ -26,17 +26,15 @@ class Settings(BaseSettings):
     supabase_url: str = ""
     supabase_anon_key: str = ""
     supabase_jwt_secret: str = ""
+    # Strictly server-side only; used exclusively by FastAPI for Supabase Storage operations.
+    supabase_service_role_key: str = ""
+
+    # Supabase Storage buckets
+    supabase_public_bucket: str = "property-images"
+    supabase_private_bucket: str = "owner-documents"
 
     # Optional initial admin reference (used only by explicit promotion script, never auto-trusted)
     admin_email: str = ""
-
-    # Cloudflare R2 (configured in storage phase)
-    r2_account_id: str = ""
-    r2_access_key_id: str = ""
-    r2_secret_access_key: str = ""
-    r2_public_bucket_name: str = ""
-    r2_public_base_url: str = ""
-    r2_private_bucket_name: str = ""
 
     @field_validator("database_url", mode="before")
     @classmethod
@@ -50,7 +48,7 @@ class Settings(BaseSettings):
             return "postgresql+psycopg://" + url[len("postgresql://") :]
         return url
 
-    @field_validator("supabase_url", "r2_public_base_url", mode="before")
+    @field_validator("supabase_url", mode="before")
     @classmethod
     def strip_trailing_slash(cls, value: str) -> str:
         return value.strip().rstrip("/") if value else ""
@@ -64,13 +62,12 @@ class Settings(BaseSettings):
         return bool(self.supabase_url and self.supabase_anon_key)
 
     @property
-    def r2_configured(self) -> bool:
+    def storage_configured(self) -> bool:
         return bool(
-            self.r2_account_id
-            and self.r2_access_key_id
-            and self.r2_secret_access_key
-            and self.r2_public_bucket_name
-            and self.r2_public_base_url
+            self.supabase_url
+            and self.supabase_service_role_key
+            and self.supabase_public_bucket
+            and self.supabase_private_bucket
         )
 
 

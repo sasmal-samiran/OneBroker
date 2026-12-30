@@ -12,7 +12,7 @@ A production-oriented PG and rental accommodation marketplace connecting custome
 | Frontend | HTML5, CSS3, Vanilla JavaScript (ES Modules), Fetch API |
 | Backend | Python 3.12, FastAPI, SQLAlchemy 2.0, Pydantic, Alembic, Uvicorn |
 | Database & Auth | PostgreSQL (Supabase), Supabase Auth |
-| Storage | Cloudflare R2 (public property media + private verification docs) |
+| Storage | Supabase Storage (public property media + private verification docs) |
 | Hosting | Cloudflare Pages (frontend), Render (backend), Cloudflare DNS/CDN |
 | Version Control | Git & GitHub (`main`, `develop`, `feature/*`, `bugfix/*`) |
 
@@ -38,7 +38,7 @@ platform/
 │   │   │   ├── favourites/
 │   │   │   ├── owners/
 │   │   │   └── admin/
-│   │   ├── services/            # External service integrations (e.g., Cloudflare R2)
+│   │   ├── services/            # External service integrations (e.g., Supabase Storage)
 │   │   └── utils/
 │   ├── migrations/              # Alembic database migrations
 │   └── tests/                   # Automated pytest suite
@@ -95,6 +95,6 @@ python -m http.server 5500 --directory frontend
 - **Frontend:** Cloudflare Pages (deploy `frontend/` directory)
 - **Backend:** Render (FastAPI via `Dockerfile` / Uvicorn)
 - **Database & Auth:** Supabase (free tier)
-- **Object Storage:** Cloudflare R2 (free tier)
+- **Object Storage:** Supabase Storage (free tier — public `property-images` + private `owner-documents`)
 
 Full deployment verification steps will be added in the deployment phase.

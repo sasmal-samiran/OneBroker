@@ -38,7 +38,7 @@ def health_check() -> JSONResponse:
         "status": "ok" if db_ok else "degraded",
         "database": "connected" if db_ok else f"error:{db_error}",
         "auth_configured": settings.supabase_configured,
-        "storage_configured": settings.r2_configured,
+        "storage_configured": settings.storage_configured,
     }
     return JSONResponse(status_code=status_code, content=payload)
 
@@ -51,7 +51,7 @@ def public_config() -> dict[str, str | bool]:
         "supabase_url": settings.supabase_url,
         "supabase_anon_key": settings.supabase_anon_key,
         "auth_configured": settings.supabase_configured,
-        "storage_configured": settings.r2_configured,
+        "storage_configured": settings.storage_configured,
     }
 
 

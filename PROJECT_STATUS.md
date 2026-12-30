@@ -25,23 +25,23 @@
 - [ ] Public pages: homepage, search & filters, property details (real empty states when no approved listings exist)
 - [ ] Auth pages: login & registration (real Supabase Auth + `/api/auth/sync`)
 - [ ] Role dashboards: customer dashboard, owner dashboard + add/edit property, admin dashboard
-- [ ] Cloudflare R2 image & private document storage service (requires R2 credentials)
+- [ ] Supabase Storage upload endpoints wired & verified (requires `SUPABASE_SERVICE_ROLE_KEY` in `backend/.env`)
 - [ ] End-to-end manual UI & mobile responsiveness testing
 - [ ] SEO (`sitemap.xml`, `robots.txt`, canonical/OG metadata, structured data, Barasat locality landing pages)
 - [ ] Deployment (Cloudflare Pages, Render)
 
 ## Missing Credentials
-- Service: Cloudflare R2
-  - Required credential: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_PUBLIC_BUCKET_NAME`, `R2_PUBLIC_BASE_URL`, `R2_PRIVATE_BUCKET_NAME`
-  - Purpose: Property image uploads (public) and verification document storage (private)
-  - Status: Empty in `backend/.env` — required before image-upload integration
+- Service: Supabase Storage
+  - Required credential: `SUPABASE_SERVICE_ROLE_KEY` (server-side only in `backend/.env`; optional overrides `SUPABASE_PUBLIC_BUCKET=property-images`, `SUPABASE_PRIVATE_BUCKET=owner-documents`)
+  - Purpose: Server-side uploads to public `property-images` bucket and private `owner-documents` bucket + signed URLs
+  - Status: Not yet set in `backend/.env` — needed before testing real file uploads
 - Service: GitHub (Remote)
   - Required credential: Remote repository URL
   - Purpose: Version control sync and CI/CD deployment
   - Status: Optional until pushing remotely
 
 ## Issues
-- None blocking frontend or core API functionality. Property image upload waits on Cloudflare R2 credentials (no fake URLs used).
+- None blocking frontend or core API functionality. Property image & document uploads wait on `SUPABASE_SERVICE_ROLE_KEY` (no fake URLs used).
 
 ## Next Steps
 - Build Phase 5 modular vanilla HTML/CSS/JS frontend connected to live FastAPI & Supabase Auth

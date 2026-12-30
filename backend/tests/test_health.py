@@ -25,7 +25,8 @@ def test_public_config_hides_secrets() -> None:
     assert "supabase_anon_key" in body
     assert "database_url" not in body
     assert "supabase_jwt_secret" not in body
-    assert "r2_secret_access_key" not in body
+    assert "supabase_service_role_key" not in body
+    assert "storage_configured" in body
 
 
 def test_auth_dependency_rejects_missing_and_invalid_tokens() -> None:
