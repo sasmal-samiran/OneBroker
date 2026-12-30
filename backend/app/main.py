@@ -4,6 +4,14 @@ from fastapi.responses import JSONResponse
 
 from app.core.config import get_settings
 from app.database.connection import check_db_connection
+from app.modules.admin.router import router as admin_router
+from app.modules.authentication.router import router as auth_router
+from app.modules.enquiries.router import router as enquiries_router
+from app.modules.favourites.router import router as favourites_router
+from app.modules.owners.router import router as owners_router
+from app.modules.properties.router import router as properties_router
+from app.modules.search.router import router as search_router
+from app.modules.users.router import router as users_router
 
 settings = get_settings()
 
@@ -45,3 +53,16 @@ def public_config() -> dict[str, str | bool]:
         "auth_configured": settings.supabase_configured,
         "storage_configured": settings.r2_configured,
     }
+
+
+for module_router in (
+    auth_router,
+    users_router,
+    properties_router,
+    search_router,
+    owners_router,
+    favourites_router,
+    enquiries_router,
+    admin_router,
+):
+    app.include_router(module_router, prefix=settings.api_prefix)

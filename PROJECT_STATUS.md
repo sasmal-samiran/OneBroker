@@ -6,22 +6,28 @@
 - [x] Git initialized locally with `main` and `develop` branches
 - [x] Phase 2: Backend infrastructure (`config.py`, `security.py`, `connection.py`, `main.py`), `backend/.venv` + dependencies, frontend `js/config.js`
 - [x] Live Supabase PostgreSQL & Auth connectivity verified (`PostgreSQL 17.12`, JWKS active)
-- [x] Phase 3: SQLAlchemy 2.0 ORM models (`profiles`, `locations`, `amenities`, `properties`, `property_images`, `property_amenities`, `favourites`, `enquiries`, `owner_documents`)
-- [x] Alembic configured and `0001_initial_schema` applied to Supabase PostgreSQL (UUID PKs, FKs incl. `profiles.id -> auth.users.id`, check constraints, composite indexes, RLS enabled on all 9 `public` tables)
-- [x] Idempotent reference data seeded (`18` amenities, `12` Barasat localities; `0` fake properties, `0` fake profiles)
-- [x] Safe admin promotion CLI added (`python -m app.utils.promote_admin --email ...`) for initial admin `samiransasmal07@gmail.com` after signup
-- [x] Automated schema & health tests passing (`backend/tests/test_health.py`, `backend/tests/test_schema.py`)
+- [x] Phase 3: SQLAlchemy 2.0 ORM models, Alembic `0001_initial_schema` applied with RLS on all 9 `public` tables, idempotent reference seed (`18` amenities, `12` Barasat localities; `0` fake listings), admin promotion helper (`promote_admin.py`)
+- [x] Phase 4: Modular FastAPI REST API wired and tested against real PostgreSQL (`9 passed` with rolled-back transaction test leaving DB spotless):
+  - `authentication` (`POST /api/auth/sync`, `GET /api/auth/me`, strict RBAC deps)
+  - `users` (`GET/PATCH /api/users/me`)
+  - `properties` (`GET /api/locations`, `GET /api/amenities`, `GET /api/properties/featured`, `GET /api/properties/{slug}`)
+  - `search` (`GET /api/search` — paginated, multi-filter, multi-amenity SQL search)
+  - `owners` (CRUD, quick availability/rent update, archive, owner enquiries & status updates)
+  - `favourites` (list, save, remove)
+  - `enquiries` (rate-limited submit, customer history, strict participant/admin read check)
+  - `admin` (live stats, moderation approve/reject/archive/feature, user management, enquiry monitoring)
 
 ## In Progress
-- [ ] Phase 4: Core backend API modules
+- [ ] Phase 5: Modular vanilla HTML/CSS/JS frontend (connected directly to live FastAPI endpoints & Supabase Auth)
 
 ## Pending
-- [ ] Backend modules: authentication/profile sync, users, properties (+ public locations/amenities), search (paginated DB filters), favourites, enquiries, owners, admin
+- [ ] Frontend shared layout, CSS design system, reusable component loader, API & Supabase Auth JS modules
+- [ ] Public pages: homepage, search & filters, property details (real empty states when no approved listings exist)
+- [ ] Auth pages: login & registration (real Supabase Auth + `/api/auth/sync`)
+- [ ] Role dashboards: customer dashboard, owner dashboard + add/edit property, admin dashboard
 - [ ] Cloudflare R2 image & private document storage service (requires R2 credentials)
-- [ ] Frontend shared layout, CSS design system, and reusable component loader (vanilla HTML/CSS/JS)
-- [ ] Frontend pages wired to real FastAPI endpoints (homepage, search, property details, login/register, customer dashboard, owner dashboard, add/edit property, admin dashboard)
-- [ ] Full automated & manual testing
-- [ ] SEO, sitemap, robots.txt, structured data
+- [ ] End-to-end manual UI & mobile responsiveness testing
+- [ ] SEO (`sitemap.xml`, `robots.txt`, canonical/OG metadata, structured data, Barasat locality landing pages)
 - [ ] Deployment (Cloudflare Pages, Render)
 
 ## Missing Credentials
@@ -35,8 +41,8 @@
   - Status: Optional until pushing remotely
 
 ## Issues
-- None blocking backend API or frontend development right now (image upload endpoint waits on Cloudflare R2 credentials).
+- None blocking frontend or core API functionality. Property image upload waits on Cloudflare R2 credentials (no fake URLs used).
 
 ## Next Steps
-- Implement Phase 4 backend API modules (authentication/profile sync, users, properties, search, favourites, enquiries, owners, admin) with real DB-backed tests
-- Promote `samiransasmal07@gmail.com` to `admin` once signed up via Supabase Auth
+- Build Phase 5 modular vanilla HTML/CSS/JS frontend connected to live FastAPI & Supabase Auth
+- Sign up as `samiransasmal07@gmail.com` and run `python -m app.utils.promote_admin --email samiransasmal07@gmail.com` to activate the first admin account
