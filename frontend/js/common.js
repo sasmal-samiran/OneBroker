@@ -1,13 +1,20 @@
-import { CONFIG, loadPublicConfig } from "./config.js";
+import { CONFIG, loadPublicConfig, withBase } from "./config.js";
 import { dashboardPathForRole, fetchCurrentProfile, getSession, signOut } from "./auth.js";
 import { escapeHtml } from "./utils/formatting.js";
+
+function rewriteFragmentLinks(container) {
+  container.querySelectorAll('a[href^="/"]').forEach((link) => {
+    link.setAttribute("href", withBase(link.getAttribute("href")));
+  });
+}
 
 async function loadFragment(targetId, url) {
   const target = document.getElementById(targetId);
   if (!target) return;
-  const res = await fetch(url);
+  const res = await fetch(withBase(url));
   if (res.ok) {
     target.innerHTML = await res.text();
+    rewriteFragmentLinks(target);
   }
 }
 
@@ -60,7 +67,7 @@ function renderNavAuth(profile) {
 
   document.getElementById("nav-logout-btn")?.addEventListener("click", async () => {
     await signOut();
-    window.location.href = "/index.html";
+    window.location.href = withBase("/index.html");
   });
 }
 

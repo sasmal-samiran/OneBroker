@@ -1,4 +1,5 @@
 import { api } from "../api.js";
+import { withBase } from "../config.js";
 import { requireAuth } from "../auth.js";
 import { initLayout } from "../common.js";
 import {
@@ -33,7 +34,7 @@ async function loadProperties() {
         <div class="empty-state">
           <h3>You haven't listed a property yet</h3>
           <p>Submit your first PG, room, or flat. Once reviewed by our admin team, it will appear in public search.</p>
-          <a href="/pages/add-property.html" class="btn btn-primary">Add Property</a>
+          <a href="${withBase("/pages/add-property.html")}" class="btn btn-primary">Add Property</a>
         </div>`;
       return;
     }
@@ -67,7 +68,7 @@ async function loadProperties() {
                   <td>
                     <div class="actions-inline">
                       <button class="btn btn-primary btn-sm" data-save="${escapeHtml(p.id)}">Save</button>
-                      <a class="btn btn-outline btn-sm" href="/pages/add-property.html?id=${encodeURIComponent(p.id)}&slug=${encodeURIComponent(p.slug)}">Edit / Photos</a>
+                      <a class="btn btn-outline btn-sm" href="${withBase("/pages/add-property.html")}?id=${encodeURIComponent(p.id)}&slug=${encodeURIComponent(p.slug)}">Edit / Photos</a>
                       ${p.verification_status !== "archived" ? `<button class="btn btn-danger btn-sm" data-archive="${escapeHtml(p.id)}">Archive</button>` : ""}
                     </div>
                   </td>

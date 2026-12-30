@@ -1,4 +1,5 @@
 import { api } from "../api.js";
+import { withBase } from "../config.js";
 import { requireAuth } from "../auth.js";
 import { initLayout } from "../common.js";
 import {
@@ -32,7 +33,7 @@ async function loadFavourites() {
         <div class="empty-state" style="grid-column:1/-1;">
           <h3>No saved properties yet</h3>
           <p>Browse verified PGs and save your favourites to compare them later.</p>
-          <a href="/pages/search.html" class="btn btn-primary">Explore Stays</a>
+          <a href="${withBase("/pages/search.html")}" class="btn btn-primary">Explore Stays</a>
         </div>`;
       return;
     }
@@ -73,7 +74,7 @@ async function loadEnquiries() {
         <div class="empty-state">
           <h3>No enquiries sent yet</h3>
           <p>Once you enquire about a property, you can track its status here.</p>
-          <a href="/pages/search.html" class="btn btn-primary">Find Properties</a>
+          <a href="${withBase("/pages/search.html")}" class="btn btn-primary">Find Properties</a>
         </div>`;
       return;
     }

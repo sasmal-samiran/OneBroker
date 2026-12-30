@@ -14,6 +14,9 @@ function extractErrorMessage(payload, fallback) {
 }
 
 async function request(path, options = {}, retryOn401 = true) {
+  if (!CONFIG.API_BASE_URL) {
+    throw new Error("Backend API URL is not configured yet. Set PRODUCTION_API_BASE_URL in frontend/js/config.js once Render is deployed.");
+  }
   const headers = new Headers(options.headers || {});
   const isFormData = options.body instanceof FormData;
 

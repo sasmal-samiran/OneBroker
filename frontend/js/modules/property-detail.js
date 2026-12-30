@@ -1,4 +1,5 @@
 import { api } from "../api.js";
+import { withBase } from "../config.js";
 import { initLayout } from "../common.js";
 import {
   categoryLabel,
@@ -52,7 +53,7 @@ function wireGallerySwitcher() {
   const slug = new URLSearchParams(window.location.search).get("slug");
 
   if (!slug) {
-    container.innerHTML = `<div class="empty-state"><h2>Property not specified</h2><a href="/pages/search.html" class="btn btn-primary">Browse Listings</a></div>`;
+    container.innerHTML = `<div class="empty-state"><h2>Property not specified</h2><a href="${withBase("/pages/search.html")}" class="btn btn-primary">Browse Listings</a></div>`;
     return;
   }
 
@@ -179,7 +180,7 @@ function wireGallerySwitcher() {
 
     document.getElementById("fav-btn")?.addEventListener("click", async () => {
       if (!profile) {
-        window.location.href = `/pages/login.html?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+        window.location.href = `${withBase("/pages/login.html")}?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
         return;
       }
       try {
@@ -193,7 +194,7 @@ function wireGallerySwitcher() {
     document.getElementById("enquiry-form")?.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (!profile) {
-        window.location.href = `/pages/login.html?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+        window.location.href = `${withBase("/pages/login.html")}?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
         return;
       }
       const btn = document.getElementById("enquiry-submit-btn");
@@ -221,7 +222,7 @@ function wireGallerySwitcher() {
       <div class="empty-state" style="margin:2.5rem 0;">
         <h2>Listing not found</h2>
         <p>${escapeHtml(err.message)}</p>
-        <a href="/pages/search.html" class="btn btn-primary">Back to Search</a>
+        <a href="${withBase("/pages/search.html")}" class="btn btn-primary">Back to Search</a>
       </div>`;
   }
 })();

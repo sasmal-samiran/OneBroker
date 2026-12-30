@@ -1,4 +1,4 @@
-import { CONFIG, loadPublicConfig } from "./config.js";
+import { CONFIG, loadPublicConfig, withBase } from "./config.js";
 
 const SESSION_KEY = "pg_marketplace_session";
 const PROFILE_KEY = "pg_marketplace_profile";
@@ -170,16 +170,16 @@ export async function signOut() {
 }
 
 export function dashboardPathForRole(role) {
-  if (role === "admin") return "/pages/admin-dashboard.html";
-  if (role === "owner") return "/pages/owner-dashboard.html";
-  return "/pages/customer-dashboard.html";
+  if (role === "admin") return withBase("/pages/admin-dashboard.html");
+  if (role === "owner") return withBase("/pages/owner-dashboard.html");
+  return withBase("/pages/customer-dashboard.html");
 }
 
 export async function requireAuth(allowedRoles = null) {
   const profile = await fetchCurrentProfile({ trySync: true });
   if (!profile) {
     const next = encodeURIComponent(window.location.pathname + window.location.search);
-    window.location.replace(`/pages/login.html?next=${next}`);
+    window.location.replace(`${withBase("/pages/login.html")}?next=${next}`);
     return null;
   }
   if (allowedRoles && !allowedRoles.includes(profile.role)) {

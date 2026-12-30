@@ -1,4 +1,5 @@
 import { api } from "../api.js";
+import { withBase } from "../config.js";
 import { initLayout } from "../common.js";
 import { escapeHtml } from "../utils/formatting.js";
 import { setCanonical, setStructuredData } from "../utils/seo.js";
@@ -15,7 +16,7 @@ function wireHeroSearch() {
       const cleaned = String(value).trim();
       if (cleaned) params.set(key, cleaned);
     }
-    window.location.href = `/pages/search.html?${params.toString()}`;
+    window.location.href = `${withBase("/pages/search.html")}?${params.toString()}`;
   });
 }
 
@@ -44,7 +45,7 @@ async function loadLocalities() {
       container.innerHTML = popular
         .map(
           (loc) => `
-          <a class="locality-card" href="/pages/search.html?city=${encodeURIComponent(loc.city)}&locality=${encodeURIComponent(loc.locality)}">
+          <a class="locality-card" href="${withBase("/pages/search.html")}?city=${encodeURIComponent(loc.city)}&locality=${encodeURIComponent(loc.locality)}">
             <strong>${escapeHtml(loc.locality)}</strong>
             <span>${escapeHtml(loc.landmark || loc.city)}</span>
           </a>`
@@ -69,7 +70,7 @@ async function loadFeaturedProperties() {
         <div class="empty-state" style="grid-column: 1 / -1;">
           <h3>No Approved Listings Yet in Barasat</h3>
           <p>We only display genuine, admin-verified properties. Are you a PG owner or landlord in Barasat? List your property for free and reach students and working professionals directly.</p>
-          <a href="/pages/register.html?role=owner" class="btn btn-primary">List Your Property</a>
+          <a href="${withBase("/pages/register.html")}?role=owner" class="btn btn-primary">List Your Property</a>
         </div>`;
       return;
     }
@@ -86,15 +87,15 @@ async function loadFeaturedProperties() {
   const { appName } = await initLayout();
   document.title = `${appName} — PG & Rental Rooms in Barasat, West Bengal`;
   const origin = window.location.origin;
-  setCanonical(`${origin}/`);
+  setCanonical(`${origin}${withBase("/")}`);
   setStructuredData("ld-website", {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: appName,
-    url: `${origin}/`,
+    url: `${origin}${withBase("/")}`,
     potentialAction: {
       "@type": "SearchAction",
-      target: `${origin}/pages/search.html?q={search_term_string}`,
+      target: `${origin}${withBase("/pages/search.html")}?q={search_term_string}`,
       "query-input": "required name=search_term_string",
     },
   });

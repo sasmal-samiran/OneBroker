@@ -1,3 +1,5 @@
+import { withBase } from "../config.js";
+
 const CATEGORY_LABELS = {
   boys_pg: "Boys PG",
   girls_pg: "Girls PG",
@@ -92,5 +94,5 @@ export function statusBadgeClass(status) {
 }
 
 export function buildPropertyUrl(slug) {
-  return `/pages/property-details.html?slug=${encodeURIComponent(slug)}`;
+  return `${withBase("/pages/property-details.html")}?slug=${encodeURIComponent(slug)}`;
 }
