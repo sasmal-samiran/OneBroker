@@ -216,14 +216,23 @@ function resetFilters() {
     if (form?.elements?.q) form.elements.q.value = mobileQInput.value;
   });
 
+  const runQuickSearch = () => {
+    if (form?.elements?.q && mobileQInput) {
+      form.elements.q.value = mobileQInput.value;
+    }
+    const params = buildParamsFromForm(1);
+    updateActiveFilterBadge(params);
+    window.history.pushState({}, "", `?${params.toString()}`);
+    setFilterDrawerOpen(false);
+    runSearch(params);
+  };
+
+  document.getElementById("mobile-search-btn")?.addEventListener("click", runQuickSearch);
+
   mobileQInput?.addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
       event.preventDefault();
-      if (form?.elements?.q) form.elements.q.value = mobileQInput.value;
-      const params = buildParamsFromForm(1);
-      updateActiveFilterBadge(params);
-      window.history.pushState({}, "", `?${params.toString()}`);
-      runSearch(params);
+      runQuickSearch();
     }
   });
 
